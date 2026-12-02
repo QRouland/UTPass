@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: utpass.qrouland\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-05 19:03+0000\n"
+"POT-Creation-Date: 2026-12-02 14:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,13 +19,13 @@ msgstr ""
 
 #: ../qml/components/GitCloneHttp.qml:22
 #: ../qml/components/GitCloneHttpAuth.qml:22
-#: ../qml/components/GitCloneSshKey.qml:41
+#: ../qml/components/GitCloneSshKey.qml:38
 msgid "Repo Url"
 msgstr ""
 
 #: ../qml/components/GitCloneHttp.qml:47
 #: ../qml/components/GitCloneHttpAuth.qml:67
-#: ../qml/components/GitCloneSshKey.qml:143
+#: ../qml/components/GitCloneSshKey.qml:139
 msgid "Clone"
 msgstr ""
 
@@ -34,44 +34,44 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:61
+#: ../qml/components/GitCloneSshKey.qml:58
 msgid "SSH private key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:70
+#: ../qml/components/GitCloneSshKey.qml:67
 msgid "Import SSH private key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:79
+#: ../qml/components/GitCloneSshKey.qml:76
 msgid "Delete SSH private key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:89
+#: ../qml/components/GitCloneSshKey.qml:86
 msgid "SSH public key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:98
+#: ../qml/components/GitCloneSshKey.qml:95
 msgid "Delete SSH public key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:107
+#: ../qml/components/GitCloneSshKey.qml:104
 msgid "Import SSH public key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:118
-#: ../qml/components/GitCloneSshKey.qml:129
+#: ../qml/components/GitCloneSshKey.qml:114
+#: ../qml/components/GitCloneSshKey.qml:125
 msgid "Passphrase"
 msgstr ""
 
-#: ../qml/components/ImportFile.qml:18
+#: ../qml/components/ImportFile.qml:14
 msgid "Import succeeded !"
 msgstr ""
 
-#: ../qml/components/ImportFile.qml:19
+#: ../qml/components/ImportFile.qml:15
 msgid "Import failed !"
 msgstr ""
 
-#: ../qml/components/ImportFile.qml:21
+#: ../qml/components/ImportFile.qml:17
 msgid "File Imported"
 msgstr ""
 
@@ -137,39 +137,39 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:58
+#: ../qml/pages/PasswordList.qml:60
 msgid "Bad passphrase"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:61
+#: ../qml/pages/PasswordList.qml:64
 msgid "No valid key found"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:64
+#: ../qml/pages/PasswordList.qml:68
 msgid "Decryption failed"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:98
+#: ../qml/pages/PasswordList.qml:102
 msgid "No password found"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:111
+#: ../qml/pages/PasswordList.qml:115
 msgid "You can import a password store by cloning or"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:118
+#: ../qml/pages/PasswordList.qml:122
 msgid "importing a password store zip in the settings"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:195
+#: ../qml/pages/PasswordList.qml:199
 msgid "Decryption failed !"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:219
+#: ../qml/pages/PasswordList.qml:222
 msgid "Back"
 msgstr ""
 
-#: ../qml/pages/PasswordList.qml:226 ../qml/pages/headers/MainHeader.qml:14
+#: ../qml/pages/PasswordList.qml:229 ../qml/pages/headers/MainHeader.qml:14
 #: ../qml/pages/headers/StackHeader.qml:9 UTPass.desktop.in.h:1
 msgid "UTPass"
 msgstr ""
@@ -194,7 +194,7 @@ msgid "You're are about to delete<br>the current Password Store.<br>Continue ?"
 msgstr ""
 
 #: ../qml/pages/settings/DeleteRepo.qml:57
-#: ../qml/pages/settings/ImportGitClone.qml:169
+#: ../qml/pages/settings/ImportGitClone.qml:171
 #: ../qml/pages/settings/ImportZip.qml:66
 #: ../qml/pages/settings/InfoKeys.qml:174
 msgid "Yes"
@@ -208,71 +208,71 @@ msgstr ""
 msgid "Password Store deleted !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:56
-msgid "An unexpected error occurred during the clone operation."
+#: ../qml/pages/settings/ImportGitClone.qml:58
+msgid "An error occurred during the clone operation."
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:59
+#: ../qml/pages/settings/ImportGitClone.qml:61
 msgid "Invalid URL for the current clone operation."
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:62
+#: ../qml/pages/settings/ImportGitClone.qml:64
 msgid "Username is missing in the URL."
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:65
+#: ../qml/pages/settings/ImportGitClone.qml:67
 msgid "Authentication error, credentials may be invalid."
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:68
+#: ../qml/pages/settings/ImportGitClone.qml:70
 msgid ""
 "Credentials type does not match the URL for the current clone operation."
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:168
+#: ../qml/pages/settings/ImportGitClone.qml:170
 msgid ""
 "Importing a git repo will delete<br>any existing password store!"
 "<br>Continue ?"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:182
+#: ../qml/pages/settings/ImportGitClone.qml:184
 msgid "An error occured during git clone !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:192
+#: ../qml/pages/settings/ImportGitClone.qml:194
 #: ../qml/pages/settings/ImportZip.qml:88
 msgid "Password store sucessfully imported !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:204
+#: ../qml/pages/settings/ImportGitClone.qml:206
 msgid "Git Clone Import"
 msgstr ""
 
-#: ../qml/pages/settings/ImportKeyFile.qml:9
-msgid "GPG Key Import"
-msgstr ""
-
-#: ../qml/pages/settings/ImportKeyFile.qml:10
-msgid "Key successfully imported !"
-msgstr ""
-
-#: ../qml/pages/settings/ImportKeyFile.qml:11
-msgid "Key import failed !"
-msgstr ""
-
-#: ../qml/pages/settings/ImportKeyFile.qml:35
+#: ../qml/pages/settings/ImportKeyFile.qml:52
 msgid "The file is not in a valid key format"
 msgstr ""
 
-#: ../qml/pages/settings/ImportSSHkey.qml:12
-msgid "SSH Key Import"
+#: ../qml/pages/settings/ImportKeyFile.qml:81
+msgid "Key import failed !"
+msgstr ""
+
+#: ../qml/pages/settings/ImportKeyFile.qml:91
+msgid "Key successfully imported !"
+msgstr ""
+
+#: ../qml/pages/settings/ImportKeyFile.qml:102
+msgid "GPG Key Import"
 msgstr ""
 
 #: ../qml/pages/settings/ImportSSHkey.qml:13
-msgid "SSH Key successfully imported !"
+msgid "SSH Key Import"
 msgstr ""
 
 #: ../qml/pages/settings/ImportSSHkey.qml:14
+msgid "SSH Key successfully imported !"
+msgstr ""
+
+#: ../qml/pages/settings/ImportSSHkey.qml:15
 msgid "SSH Key import failed !"
 msgstr ""
 
