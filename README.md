@@ -19,7 +19,11 @@ Export gpg private keys in order to decrypt passwords:
 gpg --output keys.gpg --export-secret-keys <key>
 ```
 
-If your password store is already hosted in a Git repository with HTTP (SSH is not supported yet), you can clone your password store directly from the app. Otherwise, follow these steps to export it as a ZIP file for importing.
+If your password store is hosted in a Git repository, you can clone it directly from the app using HTTP or SSH. For SSH, select **SSH KEY**, import the private and public key files and an OpenSSH `known_hosts` file containing the server's verified host key, then enter the repository URL (for example `git@example.com:store.git`). Verify the host key through a trusted independent channel before importing it. Non-default ports require an entry like `[example.com]:2222` in `known_hosts` and an `ssh://` URL. The app bundles libssh2 1.11 (OpenSSL backend), which supports current OpenSSH servers (`curve25519-sha256`, `rsa-sha2-256/512`, ECDSA and Ed25519 host keys) and OpenSSH-format RSA, ECDSA and Ed25519 private keys.
+
+After cloning over SSH, use **Synchronize Password Store over SSH** in settings to fetch updates. Synchronization only fast-forwards a clean working tree; local changes or divergent history are not overwritten. Enter the key passphrase again when requested; it is not saved by the app. Host-key matching uses SHA-1 fingerprints, which have known collision-resistance limitations.
+
+Otherwise, follow these steps to export it as a ZIP file for importing.
 
 Export passwords to a ZIP archive, assuming they reside in the *.password-store* folder:
 ```
@@ -30,6 +34,25 @@ Files have the correct format for UTPass to import them and work as intended. It
 
 
 ## Build & Tests
+
+Initialize the library sources and build them before building the app. For an
+arm64 device, run:
+
+```sh
+git submodule update --init --recursive
+clickable build --libs libssh2 --arch arm64
+clickable build --libs botan --arch arm64
+clickable build --libs rnp --arch arm64
+clickable build --arch arm64
+```
+
+Build Botan before RNP and use the same architecture for all commands.
+For other targets, replace `arm64` with the target architecture. The app expects
+the RNP headers and static libraries in the corresponding `build/<triplet>/rnp/install`
+directory and libssh2 in `build/<triplet>/libssh2/install`; building the app alone
+does not build these libraries. The libssh2 of the 20.04 SDK (1.8.0, libgcrypt
+backend) cannot negotiate with current OpenSSH servers ("Unable to exchange
+encryption keys"), so the newer one from `libs/libssh2` is bundled in its place.
 
 See [Build & Tests wiki page](https://github.com/QRouland/UTPass/wiki/Build-&-Tests)
 

@@ -39,14 +39,6 @@ private:
     QString m_url; ///< The URL of the Git repository to clone.
     QString m_path; ///< The destination path for the cloned repository.
 
-    /**
-     * @brief Prepares the temporary directory for cloning.
-     *
-     * This method sets up the required directory structure for cloning a repository.
-     *
-     * @return A `QDir` object representing the prepared temporary directory.
-     */
-    static QDir cloneSetup();
 
     /**
      * @brief Moves the cloned repository to the specified destination.
@@ -60,17 +52,6 @@ private:
      */
     static bool moveToDestination(QDir tmp_dir, const QString& path);
 
-    /**
-     * @brief Tears down the temporary directory after cloning.
-     *
-     * This method is called to clean up the temporary directory after the repository
-     * has been cloned and moved to the final destination. It removes the temporary
-     * directory and all its contents.
-     *
-     * @param tmp_dir The temporary directory to tear down.
-     * @return `true` if the teardown was successful, `false` otherwise.
-     */
-    static bool cloneCleanUp(QDir tmp_dir);
 
     /**
      * @brief Clones a repository from a specified URL.

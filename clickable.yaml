@@ -9,10 +9,25 @@ scripts:
 
 dependencies_target:
 - libgit2-dev
+- libssh2-1-dev
 - libquazip5-dev
 - libjson-c-dev
 
 libraries:
+  libssh2:
+    builder: cmake
+    make_jobs: 2
+    dependencies_target:
+    - libssl-dev
+    - zlib1g-dev
+    build_args: >-
+      -DCRYPTO_BACKEND=OpenSSL
+      -DENABLE_ZLIB_COMPRESSION=ON
+      -DBUILD_SHARED_LIBS=ON
+      -DBUILD_STATIC_LIBS=OFF
+      -DBUILD_EXAMPLES=OFF
+      -DBUILD_TESTING=OFF
+      -DCMAKE_INSTALL_LIBDIR=lib
   botan:
       builder: custom
       make_jobs: 2
@@ -39,7 +54,7 @@ install_lib:
 - "libmbedx509.so*"
 - "libmbedcrypto.so*"
 - "libhttp_parser.so*"
-- "libssh2.so*"
+- "${LIBSSH2_LIB_INSTALL_DIR}/lib/libssh2.so*"
 - "libquazip5.so*"
 - "libjson-c.so*"
 

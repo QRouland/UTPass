@@ -17,6 +17,7 @@ struct SSHKey {
     QString pub_key; ///< public key path.
     QString priv_key; ///< private key path.
     QString passphrase; ///< key passphrase.
+    QString known_hosts;
 };
 
 
@@ -43,6 +44,7 @@ struct PayloadCB {
     bool called;
     cred_type creds;
     ErrorCodeCB err;
+    int port = 22;
     PayloadCB(bool ca, cred_type cr): called(ca), creds(cr), err(ErrorCodeCB::None) {}
 };
 
@@ -79,6 +81,7 @@ protected:
      */
     static int credentialsCB(git_cred **out, const char *url, const char *username_from_url,
                              unsigned int allowed_types, void *payload);
+    static void configureVerification(git_remote_callbacks &callbacks);
 
 public:
     /**

@@ -1,4 +1,5 @@
 import "../../components"
+import "../../settings"
 import "../headers"
 import Lomiri.Components 1.3
 import Pass 1.0
@@ -44,6 +45,12 @@ Page {
         PageStackLink {
             page: Qt.resolvedUrl("ImportGitClone.qml")
             text: i18n.tr('Import a Password Store using Git')
+        }
+
+        PageStackLink {
+            page: Qt.resolvedUrl("SyncGit.qml")
+            text: i18n.tr('Synchronize Password Store over SSH')
+            visible: GitSettings.type === 2 && !!GitSettings.repoUrl
         }
 
         PageStackLink {
