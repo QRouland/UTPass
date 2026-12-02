@@ -3,5 +3,5 @@ pragma Singleton
 
 Settings {
     property int type: 0
-    property string repoUrl: null
+    property string repoUrl: ""
 }

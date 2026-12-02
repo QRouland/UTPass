@@ -1,4 +1,7 @@
 #include <QDebug>
+#include <QCryptographicHash>
+#include <libssh2.h>
+#include <cstring>
 
 #include "gitjob.h"
 #include "../utils.h"
@@ -16,6 +19,41 @@ GitJob::GitJob(cred_type cred) :
 GitJob::~GitJob()
 {
     git_libgit2_shutdown();
+}
+
+void GitJob::configureVerification(git_remote_callbacks &callbacks)
+{
+    callbacks.certificate_check = [](git_cert *cert, int, const char *host, void *data) -> int {
+        auto *payload = static_cast<PayloadCB *>(data);
+        if (!cert)
+            return std::holds_alternative<SSHKey>(payload->creds) ? GIT_ECERTIFICATE : GIT_PASSTHROUGH;
+        if (cert->cert_type != GIT_CERT_HOSTKEY_LIBSSH2)
+            return GIT_PASSTHROUGH;
+        if (!host || !std::holds_alternative<SSHKey>(payload->creds)) return GIT_ECERTIFICATE;
+        auto *key = reinterpret_cast<git_cert_hostkey *>(cert);
+        if (!(key->type & GIT_CERT_SSH_SHA1)) return GIT_ECERTIFICATE;
+        LIBSSH2_SESSION *session = libssh2_session_init();
+        if (!session) return GIT_ECERTIFICATE;
+        LIBSSH2_KNOWNHOSTS *hosts = libssh2_knownhost_init(session);
+        bool matched = false;
+        if (hosts && libssh2_knownhost_readfile(hosts, QFile::encodeName(std::get<SSHKey>(payload->creds).known_hosts).constData(), LIBSSH2_KNOWNHOST_FILE_OPENSSH) >= 0) {
+            libssh2_knownhost *entry = nullptr, *prev = nullptr;
+            QByteArray name = payload->port == 22 ? QByteArray(host) : QByteArray("[") + host + "]:" + QByteArray::number(payload->port);
+            while (libssh2_knownhost_get(hosts, &entry, prev) == 0) {
+                prev = entry;
+                QByteArray raw = QByteArray::fromBase64(entry->key ? QByteArray(entry->key) : QByteArray());
+                QByteArray hash = QCryptographicHash::hash(raw, QCryptographicHash::Sha1);
+                if (!raw.isEmpty() && std::memcmp(hash.constData(), key->hash_sha1, 20) == 0 &&
+                    libssh2_knownhost_check(hosts, name.constData(), raw.constData(), raw.size(),
+                        LIBSSH2_KNOWNHOST_TYPE_PLAIN | LIBSSH2_KNOWNHOST_KEYENC_RAW, nullptr) == LIBSSH2_KNOWNHOST_CHECK_MATCH) {
+                    matched = true; break;
+                }
+            }
+        }
+        if (hosts) libssh2_knownhost_free(hosts);
+        libssh2_session_free(session);
+        return matched ? 0 : GIT_ECERTIFICATE;
+    };
 }
 
 

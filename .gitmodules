@@ -4,3 +4,6 @@
 [submodule "libs/botan"]
 	path = libs/botan
 	url = https://github.com/randombit/botan
+[submodule "libs/libssh2"]
+	path = libs/libssh2
+	url = https://github.com/libssh2/libssh2

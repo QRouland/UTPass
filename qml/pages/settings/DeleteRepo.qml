@@ -79,7 +79,7 @@ Page {
             textSuccess: i18n.tr("Password Store deleted !")
             onDialogClosed: {
                 GitSettings.type = 0;
-                GitSettings.repoUrl = null;
+                GitSettings.repoUrl = "";
                 pageStack.clear();
                 pageStack.push(Qt.resolvedUrl("../PasswordList.qml"));
             }

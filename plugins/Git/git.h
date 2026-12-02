@@ -17,8 +17,9 @@
 class Git : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString privKey READ pubKeyPath)
-    Q_PROPERTY(QString pubKey  READ privKeyPath)
+    Q_PROPERTY(QString privKey READ privKeyPath)
+    Q_PROPERTY(QString pubKey  READ pubKeyPath)
+    Q_PROPERTY(QString knownHosts READ knownHostsPath)
 
 private slots:
     /**
@@ -32,6 +33,7 @@ private slots:
      * @param err An error message.
      */
     void cloneResult(const int err_code, const QString message);
+    void pullResult(const int err_code, const QString message);
 
 signals:
     /**
@@ -49,6 +51,8 @@ signals:
      * This signal is emitted when an error occurs during the cloning operation.
      */
     void cloneFailed(int err_code, QString msg);
+    void pullSucceed();
+    void pullFailed(int code, QString msg);
 
 private:
     std::unique_ptr<QSemaphore> m_sem; /**< Semaphore for managing concurrent operations. */
@@ -89,6 +93,9 @@ protected:
     }
 
 public:
+    QString knownHostsPath() const { return m_ssh_homedir.filePath("known_hosts"); }
+    // Imports an OpenSSH known_hosts file. Verify host keys independently before importing.
+    Q_INVOKABLE bool importKnownHosts(QUrl sourcePath);
     /**
      * @brief Constructor for the Git class.
      *
@@ -142,6 +149,7 @@ public:
      * @return `true` if the clone job operation was successfully started, `false` otherwise.
      */
     Q_INVOKABLE bool cloneSshKey(QString url, QString path, QString passphrase);
+    Q_INVOKABLE bool pullSshKey(QString repoPath, QString passphrase);
 
     // Q_INVOKABLE bool update(QUrl url, QString path);
     // ....

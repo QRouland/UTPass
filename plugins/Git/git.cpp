@@ -3,6 +3,9 @@
 #include <QtCore/QDir>
 #include <QDebug>
 #include <QStandardPaths>
+#include <QSaveFile>
+#include <fcntl.h>
+#include <unistd.h>
 extern "C" {
 #include <git2.h>
 }
@@ -11,6 +14,7 @@ extern "C" {
 #include "utils.h"
 #include "jobs/clonejob.h"
 #include "jobs/gitjob.h"
+#include "jobs/pulljob.h"
 
 Git::Git():
     m_sem(std::unique_ptr<QSemaphore>(new QSemaphore(1))),
@@ -68,19 +72,52 @@ bool Git::cloneSshKey(QString url, QString path, QString passphrase)
 {
     qInfo() << "[Git] Call clone command SshKey " << url << " " << path;
 
-    SSHKey mode = { this->pubKeyPath(), this->privKeyPath(), passphrase };
+    SSHKey mode = { this->pubKeyPath(), this->privKeyPath(), passphrase, knownHostsPath() };
     return this->clone(url, path, mode);
 }
 
 void Git::cloneResult(const int err_code, const QString message)
 {
-
+    this->m_sem->release();
     if (err_code == code_err(GitCloneErrorCode::Successful)) {
         emit cloneSucceed();
     } else {
         emit cloneFailed(err_code, message);
     }
-    this->m_sem->release();
+}
+
+bool Git::pullSshKey(QString repoPath, QString passphrase)
+{
+    if (!m_sem->tryAcquire(1, 500))
+        return false;
+    auto *job = new PullJob(repoPath, SSHKey{pubKeyPath(), privKeyPath(), passphrase, knownHostsPath()});
+    connect(job, &PullJob::resultReady, this, &Git::pullResult);
+    connect(job, &PullJob::finished, job, &QObject::deleteLater);
+    job->start();
+    return true;
+}
+
+void Git::pullResult(int err_code, QString message)
+{
+    m_sem->release();
+    if (err_code == 0)
+        emit pullSucceed();
+    else
+        emit pullFailed(err_code, message);
+}
+
+bool Git::importKnownHosts(QUrl sourcePath)
+{
+    if (!sourcePath.isLocalFile()) return false;
+    QFile source(sourcePath.toLocalFile());
+    if (!source.open(QIODevice::ReadOnly)) return false;
+    QSaveFile destination(knownHostsPath());
+    if (!destination.open(QIODevice::WriteOnly)) return false;
+    while (!source.atEnd()) {
+        QByteArray data = source.read(16384);
+        if (data.isEmpty() || destination.write(data) != data.size()) return false;
+    }
+    return source.error() == QFileDevice::NoError && destination.commit();
 }
 
 bool Git::importSshKey(QUrl source_path, bool is_private)
@@ -101,5 +138,31 @@ bool Git::importSshKey(QUrl source_path, bool is_private)
             return false;
         }
     }
-    return source_file.copy(destination_path);
+    if (!is_private)
+        return source_file.copy(destination_path);
+    if (!source_file.open(QIODevice::ReadOnly))
+        return false;
+    const QByteArray path = QFile::encodeName(destination_path);
+    int fd = ::open(path.constData(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+    if (fd < 0)
+        return false;
+    QFile destination;
+    if (!destination.open(fd, QIODevice::WriteOnly, QFileDevice::AutoCloseHandle)) {
+        ::close(fd);
+        QFile::remove(destination_path);
+        return false;
+    }
+    bool ok = true;
+    while (!source_file.atEnd()) {
+        QByteArray data = source_file.read(16384);
+        if (data.isEmpty() || destination.write(data) != data.size()) {
+            ok = false;
+            break;
+        }
+    }
+    ok = destination.flush() && ok && source_file.error() == QFileDevice::NoError;
+    destination.close();
+    if (!ok)
+        QFile::remove(destination_path);
+    return ok;
 }
