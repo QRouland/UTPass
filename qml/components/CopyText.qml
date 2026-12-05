@@ -6,6 +6,7 @@ Item {
     id: copyText
 
     property string text
+    property string copyValue: text
     property bool commonBorder: true
     property int lBorderwidth: 0
     property int rBorderwidth: 0
@@ -45,7 +46,7 @@ Item {
             }
             onClicked: {
                 var mimeData = Clipboard.newData();
-                mimeData.text = copyText.text;
+                mimeData.text = copyText.copyValue;
                 Clipboard.push(mimeData);
             }
             onReleased: {
