@@ -32,6 +32,11 @@ struct SSHKey {
  */
 typedef std::variant<HTTP, HTTPUserPass, SSHKey> cred_type;
 
+/**
+ * @brief Returns the message of the last libgit2 error, or fallback if there is none.
+ */
+QString lastGitError(const QString &fallback);
+
 enum class ErrorCodeCB {
     None = 0,
     NoUsername,
@@ -81,6 +86,17 @@ protected:
      */
     static int credentialsCB(git_cred **out, const char *url, const char *username_from_url,
                              unsigned int allowed_types, void *payload);
+    /**
+     * @brief Installs the certificate check callback used for fetching and cloning.
+     *
+     * SSH host keys are only accepted when they match an entry in the imported
+     * known_hosts file (SSHKey::known_hosts); unknown hosts, changed keys and a
+     * missing or unreadable file are rejected. Other certificates (e.g. TLS for
+     * HTTPS) are left to libgit2's default verification. The callback payload
+     * must be a PayloadCB.
+     *
+     * @param callbacks The remote callbacks to configure.
+     */
     static void configureVerification(git_remote_callbacks &callbacks);
 
 public:

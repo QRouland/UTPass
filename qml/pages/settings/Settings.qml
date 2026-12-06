@@ -49,8 +49,8 @@ Page {
 
         PageStackLink {
             page: Qt.resolvedUrl("SyncGit.qml")
-            text: i18n.tr('Synchronize Password Store over SSH')
-            visible: GitSettings.type === 2 && !!GitSettings.repoUrl
+            text: i18n.tr('Synchronize Password Store using Git')
+            visible: !!GitSettings.repoUrl
         }
 
         PageStackLink {

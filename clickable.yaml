@@ -9,7 +9,6 @@ scripts:
 
 dependencies_target:
 - libgit2-dev
-- libssh2-1-dev
 - libquazip5-dev
 - libjson-c-dev
 

@@ -16,11 +16,98 @@ extern "C" {
 #include "../error.h"
 
 namespace {
-
-QString lastGitError(const QString &fallback)
+/**
+ * Collect the names of the remote-tracking branches under remotePrefix
+ * (e.g. "origin/main" -> "main"), skipping the symbolic "<remote>/HEAD".
+ * Returns false if the branches could not be listed; the libgit2 error is
+ * then available through lastGitError().
+ */
+bool getRemoteBranches(git_repository *repo, const QString &remotePrefix, QStringList &branches)
 {
-    const git_error *err = git_error_last();
-    return err && err->message ? QString::fromUtf8(err->message) : fallback;
+    git_branch_iterator *it = nullptr;
+    if (git_branch_iterator_new(&it, repo, GIT_BRANCH_REMOTE) < 0)
+        return false;
+    git_reference *ref = nullptr;
+    git_branch_t type;
+    while (git_branch_next(&ref, &type, it) == 0) {
+        const char *name = nullptr;
+        if (git_branch_name(&name, ref) == 0 && name) {
+            QString branch = QString::fromUtf8(name);
+            if (branch.startsWith(remotePrefix) && branch != remotePrefix + "HEAD")
+                branches << branch.mid(remotePrefix.size());
+        }
+        git_reference_free(ref);
+    }
+    git_branch_iterator_free(it);
+    return true;
+}
+
+/**
+ * Pick the branch to check out: the branch remote HEAD points to, then main, then
+ * master, then the only branch if there is exactly one. Returns an empty string
+ * if no choice can be made.
+ */
+QString determineDefaultBranch(git_repository *repo, const QStringList &remoteBranches)
+{
+    QStringList candidates;
+    git_reference *head = nullptr;
+    if (git_reference_lookup(&head, repo, "HEAD") == 0) {
+        const QString target = QString::fromUtf8(git_reference_symbolic_target(head));
+        const QString prefix = "refs/heads/";
+        if (target.startsWith(prefix)) {
+            candidates << target.mid(prefix.size());
+        }
+        git_reference_free(head);
+    }
+    candidates << "main" << "master";
+
+    for (const QString &candidate : candidates) {
+        if (remoteBranches.contains(candidate))
+            return candidate;
+    }
+    return remoteBranches.size() == 1 ? remoteBranches.first() : QString();
+}
+
+/**
+ * Create a local branch named branch that points to the same commit as
+ * remotePrefix + branch (e.g. "origin/main") and set that remote branch as its
+ * upstream. On success, local and commit are set; the caller must free them.
+ * Returns a libgit2 error code (0 on success).
+ */
+int createLocalTrackingBranch(git_repository *repo, const QString &remotePrefix, const QString &branch,
+                              git_reference **local, git_commit **commit)
+{
+    const QByteArray localName = branch.toUtf8();
+    const QByteArray upstreamName = (remotePrefix + branch).toUtf8();
+    git_reference *upstream = nullptr;
+    int ret = git_branch_lookup(&upstream, repo, upstreamName.constData(), GIT_BRANCH_REMOTE);
+    if (ret == 0)
+        ret = git_commit_lookup(commit, repo, git_reference_target(upstream));
+    if (ret == 0)
+        ret = git_branch_create(local, repo, localName.constData(), *commit, 0);
+    if (ret == 0)
+        ret = git_branch_set_upstream(*local, upstreamName.constData());
+    git_reference_free(upstream);
+    return ret;
+}
+
+/**
+ * Update the working tree and index to match commit. GIT_CHECKOUT_SAFE never
+ * overwrites local modifications. Returns a libgit2 error code (0 on success).
+ */
+int checkoutBranchCommit(git_repository *repo, git_commit *commit)
+{
+    git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
+    checkout.checkout_strategy = GIT_CHECKOUT_SAFE;
+    return git_checkout_tree(repo, reinterpret_cast<git_object *>(commit), &checkout);
+}
+
+/**
+ * Point HEAD at the given local branch. Returns a libgit2 error code (0 on success).
+ */
+int setRepositoryHead(git_repository *repo, git_reference *local)
+{
+    return git_repository_set_head(repo, git_reference_name(local));
 }
 
 /**
@@ -33,72 +120,29 @@ QPair<GitCloneErrorCode, QString> checkoutUnbornHead(git_repository *repo)
 {
     const QString remotePrefix = "origin/";
     QStringList remoteBranches;
-    git_branch_iterator *it = nullptr;
-    if (git_branch_iterator_new(&it, repo, GIT_BRANCH_REMOTE) < 0)
+    if (!getRemoteBranches(repo, remotePrefix, remoteBranches))
         return {GitCloneErrorCode::UnexpectedError, lastGitError("Failed to list remote branches")};
-    git_reference *ref = nullptr;
-    git_branch_t type;
-    while (git_branch_next(&ref, &type, it) == 0) {
-        const char *name = nullptr;
-        if (git_branch_name(&name, ref) == 0 && name) {
-            QString branch = QString::fromUtf8(name);
-            if (branch.startsWith(remotePrefix) && branch != remotePrefix + "HEAD")
-                remoteBranches << branch.mid(remotePrefix.size());
-        }
-        git_reference_free(ref);
-    }
-    git_branch_iterator_free(it);
 
     if (remoteBranches.isEmpty())
         return {GitCloneErrorCode::UnexpectedError, "The remote repository is empty (it has no branches)"};
 
-    QStringList candidates;
-    git_reference *head = nullptr;
-    if (git_reference_lookup(&head, repo, "HEAD") == 0) {
-        const char *target = git_reference_symbolic_target(head);
-        if (target && QString::fromUtf8(target).startsWith("refs/heads/"))
-            candidates << QString::fromUtf8(target).mid(QString("refs/heads/").size());
-        git_reference_free(head);
-    }
-    candidates << "main" << "master";
-
-    QString branch;
-    for (const QString &candidate : candidates) {
-        if (remoteBranches.contains(candidate)) {
-            branch = candidate;
-            break;
-        }
-    }
-    if (branch.isEmpty() && remoteBranches.size() == 1)
-        branch = remoteBranches.first();
+    QString branch = determineDefaultBranch(repo, remoteBranches);
     if (branch.isEmpty())
         return {GitCloneErrorCode::UnexpectedError,
                 "The remote HEAD points to a missing branch; cannot choose between: " + remoteBranches.join(", ")};
 
     qDebug() << "[CloneJob] Remote HEAD is unborn, checking out branch" << branch;
 
-    const QByteArray localName = branch.toUtf8();
-    const QByteArray upstreamName = (remotePrefix + branch).toUtf8();
-    git_reference *upstream = nullptr, *local = nullptr;
+    git_reference *local = nullptr;
     git_commit *commit = nullptr;
-    int ret = git_branch_lookup(&upstream, repo, upstreamName.constData(), GIT_BRANCH_REMOTE);
+    int ret = createLocalTrackingBranch(repo, remotePrefix, branch, &local, &commit);
     if (ret == 0)
-        ret = git_commit_lookup(&commit, repo, git_reference_target(upstream));
+        ret = checkoutBranchCommit(repo, commit);
     if (ret == 0)
-        ret = git_branch_create(&local, repo, localName.constData(), commit, 0);
-    if (ret == 0)
-        ret = git_branch_set_upstream(local, upstreamName.constData());
-    if (ret == 0) {
-        git_checkout_options checkout = GIT_CHECKOUT_OPTIONS_INIT;
-        checkout.checkout_strategy = GIT_CHECKOUT_SAFE;
-        ret = git_checkout_tree(repo, reinterpret_cast<git_object *>(commit), &checkout);
-    }
-    if (ret == 0)
-        ret = git_repository_set_head(repo, git_reference_name(local));
+        ret = setRepositoryHead(repo, local);
     QString message = ret < 0 ? lastGitError("Failed to check out branch " + branch) : QString();
     git_reference_free(local);
     git_commit_free(commit);
-    git_reference_free(upstream);
     if (ret < 0)
         return {GitCloneErrorCode::UnexpectedError, message};
     return {GitCloneErrorCode::Successful, "success"};

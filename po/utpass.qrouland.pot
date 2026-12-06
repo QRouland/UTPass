@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: utpass.qrouland\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:06+0000\n"
+"POT-Creation-Date: 2026-12-06 07:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,6 +31,7 @@ msgstr ""
 
 #: ../qml/components/GitCloneHttpAuth.qml:42
 #: ../qml/components/GitCloneHttpAuth.qml:53
+#: ../qml/pages/settings/SyncGit.qml:55
 msgid "Password"
 msgstr ""
 
@@ -366,7 +367,7 @@ msgid "Import a Password Store using Git"
 msgstr ""
 
 #: ../qml/pages/settings/Settings.qml:52
-msgid "Synchronize Password Store over SSH"
+msgid "Synchronize Password Store using Git"
 msgstr ""
 
 #: ../qml/pages/settings/Settings.qml:58
@@ -377,26 +378,26 @@ msgstr ""
 msgid "Warning: importing delete any exiting Password Store"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:38
+#: ../qml/pages/settings/SyncGit.qml:55
 msgid "SSH key passphrase (if any)"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:43
+#: ../qml/pages/settings/SyncGit.qml:60
 msgid "Synchronize"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:48
+#: ../qml/pages/settings/SyncGit.qml:65
 msgid "Another Git operation is running."
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:59
+#: ../qml/pages/settings/SyncGit.qml:76
 msgid "Password store synchronized"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:69
+#: ../qml/pages/settings/SyncGit.qml:86
 msgid "Synchronization failed"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:75
+#: ../qml/pages/settings/SyncGit.qml:92
 msgid "Synchronize Password Store"
 msgstr ""
