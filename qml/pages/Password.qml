@@ -1,6 +1,7 @@
 import Lomiri.Components 1.3
 import Lomiri.Components.Popups 1.3
 import QtQuick 2.4
+import "../components/passfields.js" as PassFields
 import "headers"
 
 Page {
@@ -17,6 +18,7 @@ Page {
             if (text_split[i]) {
                 var object = component.createObject(container);
                 object.text = text_split[i];
+                object.copyValue = PassFields.copyValue(text_split[i], i);
             }
         }
     }
