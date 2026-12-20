@@ -1,3 +1,7 @@
+# 0.0.5
+- Add support for cloning password-store repositories over SSH. (by RapidRotator)
+- Add support for syncing password-store repositories over SSH and HTTP, including HTTP authentication. (by RapidRotator)
+
 # 0.0.4
 - Fix white screen issue on 24.04
 - Add search functionality
