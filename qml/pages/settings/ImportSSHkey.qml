@@ -24,8 +24,7 @@ ImportFile {
                 if (importSSHKeyPage.activeTransfer.state === ContentTransfer.Charged) {
                     console.log("Charged");
                     console.log(importSSHKeyPage.activeTransfer.items[0].url);
-                    var ret = isKnownHosts ? Git.importKnownHosts(importSSHKeyPage.activeTransfer.items[0].url)
-                                           : Git.importSshKey(importSSHKeyPage.activeTransfer.items[0].url, isPrivateKey);
+                    var ret = isKnownHosts ? Git.importKnownHosts(importSSHKeyPage.activeTransfer.items[0].url) : Git.importSshKey(importSSHKeyPage.activeTransfer.items[0].url, isPrivateKey);
                     Utils.rmFile(importSSHKeyPage.activeTransfer.items[0].url);
                     importSSHKeyPage.activeTransfer = null;
                     if (ret)
@@ -39,14 +38,21 @@ ImportFile {
 
     Component {
         id: dialogImportKeyPageError
-        ErrorDialog { textError: importSSHKeyPage.dialogErrorTxt }
+
+        ErrorDialog {
+            textError: importSSHKeyPage.dialogErrorTxt
+        }
+
     }
 
     Component {
         id: dialogImportKeyPageSucess
+
         SuccessDialog {
             textSuccess: importSSHKeyPage.dialogSuccessTxt
             onDialogClosed: pageStack.pop()
         }
+
     }
+
 }

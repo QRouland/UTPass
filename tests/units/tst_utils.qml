@@ -12,7 +12,6 @@ TestCase {
         verify(Utils.fileExists(path));
         verify(Utils.rmFile(path));
         verify(!Utils.fileExists(path));
-
         TestUtils.copyFolder(Qt.resolvedUrl("../assets"), tempUrl);
         verify(Utils.rmFile(tempUrl + "/archive.zip"));
         verify(!Utils.fileExists(path));

@@ -9,6 +9,7 @@ import QtQuick 2.4
 
 Page {
     id: syncPage
+
     // Same values as the clone modes in ImportGitClone.qml
     property int __gitModeHTTP: 0
     property int __gitModeHTTP_AUTH: 1
@@ -49,11 +50,13 @@ Page {
 
         TextField {
             id: secret
+
             width: parent.width
             visible: GitSettings.type === __gitModeHTTP_AUTH || GitSettings.type === __gitModeSSH_KEY
             echoMode: TextInput.Password
             placeholderText: GitSettings.type === __gitModeSSH_KEY ? i18n.tr('SSH key passphrase (if any)') : i18n.tr('Password')
         }
+
         Button {
             width: parent.width
             enabled: !syncPage.syncing
@@ -68,10 +71,12 @@ Page {
                 secret.text = "";
             }
         }
+
     }
 
     Component {
         id: successDialog
+
         SuccessDialog {
             textSuccess: i18n.tr('Password store synchronized')
             onDialogClosed: {
@@ -79,16 +84,23 @@ Page {
                 pageStack.push(Qt.resolvedUrl('../PasswordList.qml'));
             }
         }
+
     }
+
     Component {
         id: errorDialog
+
         ErrorDialog {
             textError: i18n.tr('Synchronization failed')
             textErrorDescription: syncPage.errorMessage
         }
+
     }
+
     header: StackHeader {
         id: syncHeader
+
         title: i18n.tr('Synchronize Password Store')
     }
+
 }

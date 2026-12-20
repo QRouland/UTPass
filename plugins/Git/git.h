@@ -107,7 +107,10 @@ public:
      *
      * @return The file path to the imported OpenSSH known_hosts file.
      */
-    QString knownHostsPath() const { return m_ssh_homedir.filePath("known_hosts"); }
+    QString knownHostsPath() const
+    {
+        return m_ssh_homedir.filePath("known_hosts");
+    }
 
     /**
      * @brief Imports an OpenSSH known_hosts file, replacing the current one.

@@ -36,14 +36,18 @@ public:
         : m_root(projectRoot), m_user(user), m_password(password)
     {
         QObject::connect(&m_server, &QTcpServer::newConnection, &m_server, [this] {
-            while (QTcpSocket *socket = m_server.nextPendingConnection()) {
+            while (QTcpSocket *socket = m_server.nextPendingConnection())
+            {
                 QObject::connect(socket, &QTcpSocket::readyRead, socket, [this, socket] { onReadyRead(socket); });
                 QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
             }
         });
     }
 
-    bool listen() { return m_server.listen(QHostAddress::LocalHost, 0); }
+    bool listen()
+    {
+        return m_server.listen(QHostAddress::LocalHost, 0);
+    }
 
     /** URL of a repository below projectRoot, with the username (if any) in the URL as the app requires. */
     QString url(const QString &repoName) const
@@ -309,9 +313,18 @@ public:
         return QString("ssh://%1@127.0.0.1:%2%3").arg(qEnvironmentVariable("USER")).arg(m_port).arg(repoPath);
     }
 
-    quint16 port() const { return m_port; }
-    QString error() const { return m_error; }
-    QString log() { return QString::fromUtf8(m_process.readAll()); }
+    quint16 port() const
+    {
+        return m_port;
+    }
+    QString error() const
+    {
+        return m_error;
+    }
+    QString log()
+    {
+        return QString::fromUtf8(m_process.readAll());
+    }
 
 private:
     QProcess m_process;

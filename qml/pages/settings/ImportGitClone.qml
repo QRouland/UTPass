@@ -25,11 +25,6 @@ Page {
     property string __repoUrl
     property string __err_message: null
 
-    onVisibleChanged: {
-        if (visible && combo.selectedIndex === __gitModeSSH_KEY && importGitCloneForm.item)
-            importGitCloneForm.item.update();
-    }
-
     function __loadForm() {
         switch (combo.selectedIndex) {
         case __gitModeHTTP:
@@ -44,6 +39,11 @@ Page {
         }
     }
 
+    onVisibleChanged: {
+        if (visible && combo.selectedIndex === __gitModeSSH_KEY && importGitCloneForm.item)
+            importGitCloneForm.item.update();
+
+    }
     Component.onCompleted: {
         Git.cloneSucceed.connect(function() {
             GitSettings.type = combo.selectedIndex;
@@ -149,13 +149,19 @@ Page {
                     break;
                 case __gitModeSSH_KEY:
                     importGitCloneForm.item.importSshPrivKeyButton.clicked.connect(function() {
-                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), { "isPrivateKey": true });
+                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), {
+                            "isPrivateKey": true
+                        });
                     });
                     importGitCloneForm.item.importSshPubKeyButton.clicked.connect(function() {
-                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), { "isPrivateKey": false });
+                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), {
+                            "isPrivateKey": false
+                        });
                     });
                     importGitCloneForm.item.importKnownHostsButton.clicked.connect(function() {
-                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), { "isKnownHosts": true });
+                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), {
+                            "isKnownHosts": true
+                        });
                     });
                     importGitCloneForm.item.deleteSshPrivKeyButton.clicked.connect(function() {
                         Utils.rmFile(Git.privKey);
