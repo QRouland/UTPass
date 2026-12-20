@@ -48,7 +48,11 @@ QString Utils::manifestPath()
 
 bool Utils::rmFile(QUrl file_url)
 {
-    return QFile::remove(file_url.toLocalFile());
+    if (file_url.isLocalFile())
+        return QFile::remove(file_url.toLocalFile());
+    if (file_url.scheme().isEmpty())
+        return QFile::remove(file_url.toString());
+    return false;
 }
 
 bool Utils::rmDir(QUrl dir_url)

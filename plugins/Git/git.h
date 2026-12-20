@@ -17,8 +17,9 @@
 class Git : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString privKey READ pubKeyPath)
-    Q_PROPERTY(QString pubKey  READ privKeyPath)
+    Q_PROPERTY(QString privKey READ privKeyPath)
+    Q_PROPERTY(QString pubKey  READ pubKeyPath)
+    Q_PROPERTY(QString knownHosts READ knownHostsPath)
 
 private slots:
     /**
@@ -32,6 +33,7 @@ private slots:
      * @param err An error message.
      */
     void cloneResult(const int err_code, const QString message);
+    void pullResult(const int err_code, const QString message);
 
 signals:
     /**
@@ -49,6 +51,8 @@ signals:
      * This signal is emitted when an error occurs during the cloning operation.
      */
     void cloneFailed(int err_code, QString msg);
+    void pullSucceed();
+    void pullFailed(int code, QString msg);
 
 private:
     std::unique_ptr<QSemaphore> m_sem; /**< Semaphore for managing concurrent operations. */
@@ -66,6 +70,15 @@ private:
      * @return `true` if the cloning process was successful, `false` otherwise.
      */
     bool clone(QString url, QString path, cred_type mode);
+
+    /**
+     * @brief Fast-forwards the repository at repoPath from its upstream remote.
+     *
+     * @param repoPath The path of the local repository.
+     * @param mode The credentials to use for fetching (represented as `cred_type`).
+     * @return `true` if the pull job was successfully started, `false` otherwise.
+     */
+    bool pull(QString repoPath, cred_type mode);
 
 protected:
     /**
@@ -89,6 +102,25 @@ protected:
     }
 
 public:
+    /**
+     * @brief Get the path of the application's trusted SSH host keys file (exposed to QML as `knownHosts`).
+     *
+     * @return The file path to the imported OpenSSH known_hosts file.
+     */
+    QString knownHostsPath() const { return m_ssh_homedir.filePath("known_hosts"); }
+
+    /**
+     * @brief Imports an OpenSSH known_hosts file, replacing the current one.
+     *
+     * The file is written atomically, so a failed import leaves the previous file intact.
+     * Every entry in the imported file is trusted for SSH host key verification (see
+     * GitJob::configureVerification()), so the user must verify the host keys through an
+     * independent, trusted channel before importing.
+     *
+     * @param sourcePath Local file URL of the known_hosts file to import.
+     * @return `true` if the import succeeded, `false` otherwise.
+     */
+    Q_INVOKABLE bool importKnownHosts(QUrl sourcePath);
     /**
      * @brief Constructor for the Git class.
      *
@@ -142,6 +174,34 @@ public:
      * @return `true` if the clone job operation was successfully started, `false` otherwise.
      */
     Q_INVOKABLE bool cloneSshKey(QString url, QString path, QString passphrase);
+
+    /**
+     * @brief Synchronizes a repository over HTTP without authentication.
+     *
+     * @param repoPath The path of the local repository.
+     * @return `true` if the pull job was successfully started, `false` otherwise.
+     */
+    Q_INVOKABLE bool pullHttp(QString repoPath);
+
+    /**
+     * @brief Synchronizes a repository over HTTP with a password for authentication.
+     *
+     * The username must be part of the remote URL, as for cloneHttpPass().
+     *
+     * @param repoPath The path of the local repository.
+     * @param pass The password used for HTTP authentication.
+     * @return `true` if the pull job was successfully started, `false` otherwise.
+     */
+    Q_INVOKABLE bool pullHttpPass(QString repoPath, QString pass);
+
+    /**
+     * @brief Synchronizes a repository over SSH with a key for authentication.
+     *
+     * @param repoPath The path of the local repository.
+     * @param passphrase The passphrase of the SSH key.
+     * @return `true` if the pull job was successfully started, `false` otherwise.
+     */
+    Q_INVOKABLE bool pullSshKey(QString repoPath, QString passphrase);
 
     // Q_INVOKABLE bool update(QUrl url, QString path);
     // ....

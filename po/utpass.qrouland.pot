@@ -31,6 +31,7 @@ msgstr ""
 
 #: ../qml/components/GitCloneHttpAuth.qml:42
 #: ../qml/components/GitCloneHttpAuth.qml:53
+#: ../qml/pages/settings/SyncGit.qml:55
 msgid "Password"
 msgstr ""
 
@@ -179,13 +180,13 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: ../qml/pages/headers/MainHeader.qml:31 ../qml/pages/settings/Settings.qml:73
+#: ../qml/pages/headers/MainHeader.qml:31 ../qml/pages/settings/Settings.qml:80
 msgid "Settings"
 msgstr ""
 
 #: ../qml/pages/settings/DeleteRepo.qml:43
 #: ../qml/pages/settings/DeleteRepo.qml:93
-#: ../qml/pages/settings/Settings.qml:56
+#: ../qml/pages/settings/Settings.qml:63
 msgid "Delete Password Store"
 msgstr ""
 
@@ -276,16 +277,16 @@ msgstr ""
 msgid "SSH Key import failed !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportZip.qml:65
+#: ../qml/pages/settings/ImportZip.qml:68
 msgid ""
 "Importing a new zip will delete<br>any existing password store!<br>Continue ?"
 msgstr ""
 
-#: ../qml/pages/settings/ImportZip.qml:79
+#: ../qml/pages/settings/ImportZip.qml:82
 msgid "Password store import failed !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportZip.qml:100
+#: ../qml/pages/settings/ImportZip.qml:103
 msgid "Zip Password Store Import"
 msgstr ""
 
@@ -325,30 +326,58 @@ msgstr ""
 msgid "Info Keys"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:21
+#: ../qml/pages/settings/Settings.qml:22
 msgid "GPG"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:27
+#: ../qml/pages/settings/Settings.qml:28
 msgid "Import a GPG key file"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:32
+#: ../qml/pages/settings/Settings.qml:33
 msgid "Show GPG keys"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:40
+#: ../qml/pages/settings/Settings.qml:41
 msgid "Password Store"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:46
+#: ../qml/pages/settings/Settings.qml:47
 msgid "Import a Password Store using Git"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:51
+#: ../qml/pages/settings/Settings.qml:52
+msgid "Synchronize Password Store using Git"
+msgstr ""
+
+#: ../qml/pages/settings/Settings.qml:58
 msgid "Import a Password Store Zip"
 msgstr ""
 
-#: ../qml/pages/settings/Settings.qml:65
+#: ../qml/pages/settings/Settings.qml:72
 msgid "Warning: importing delete any exiting Password Store"
+msgstr ""
+
+#: ../qml/pages/settings/SyncGit.qml:55
+msgid "SSH key passphrase (if any)"
+msgstr ""
+
+#: ../qml/pages/settings/SyncGit.qml:60
+msgid "Synchronize"
+msgstr ""
+
+#: ../qml/pages/settings/SyncGit.qml:65
+msgid "Another Git operation is running."
+msgstr ""
+
+#: ../qml/pages/settings/SyncGit.qml:76
+msgid "Password store synchronized"
+msgstr ""
+
+#: ../qml/pages/settings/SyncGit.qml:86
+msgid "Synchronization failed"
+msgstr ""
+
+#: ../qml/pages/settings/SyncGit.qml:92
+msgid "Synchronize Password Store"
 msgstr ""

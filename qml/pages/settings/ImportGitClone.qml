@@ -11,12 +11,11 @@ import QtQuick 2.4
 import Utils 1.0
 
 Page {
-    // property int __gitModeSSH_KEY : 2
-
     id: importGitClonePage
 
     property int __gitModeHTTP: 0
     property int __gitModeHTTP_AUTH: 1
+    property int __gitModeSSH_KEY: 2
     property int __gitCloneErrorCodeSuccessful: 0
     property int __gitCloneErrorCodeUnexpectedError: 1
     property int __gitCloneErrorCodeInvalidUrl: 2
@@ -26,17 +25,21 @@ Page {
     property string __repoUrl
     property string __err_message: null
 
-    function __loadForm() {
-        // case __gitModeSSH_KEY:
-        //     importGitCloneForm.source = Qt.resolvedUrl("../../components/GitCloneSshKey.qml");
-        //     break;
+    onVisibleChanged: {
+        if (visible && combo.selectedIndex === __gitModeSSH_KEY && importGitCloneForm.item)
+            importGitCloneForm.item.update();
+    }
 
+    function __loadForm() {
         switch (combo.selectedIndex) {
         case __gitModeHTTP:
             importGitCloneForm.source = Qt.resolvedUrl("../../components/GitCloneHttp.qml");
             break;
         case __gitModeHTTP_AUTH:
             importGitCloneForm.source = Qt.resolvedUrl("../../components/GitCloneHttpAuth.qml");
+            break;
+        case __gitModeSSH_KEY:
+            importGitCloneForm.source = Qt.resolvedUrl("../../components/GitCloneSshKey.qml");
             break;
         }
     }
@@ -55,7 +58,7 @@ Page {
         Git.cloneFailed.connect(function(err_code, msg) {
             switch (err_code) {
             case __gitCloneErrorCodeUnexpectedError:
-                __err_message = i18n.tr("An error occurred during the clone operation.");
+                __err_message = msg || i18n.tr("An error occurred during the clone operation.");
                 break;
             case __gitCloneErrorCodeInvalidUrl:
                 __err_message = i18n.tr("Invalid URL for the current clone operation.");
@@ -75,7 +78,7 @@ Page {
             }
             PopupUtils.open(dialogGitCloneError, importGitClonePage);
         });
-        if (GitSettings.repoUrl)
+        if (GitSettings.repoUrl && GitSettings.repoUrl !== "null")
             __repoUrl = GitSettings.repoUrl;
 
         if (GitSettings.type < combo.count && GitSettings.type > 0)
@@ -105,7 +108,7 @@ Page {
             id: combo
 
             width: parent.width
-            model: ["HTTP", "HTTP AUTH"] //, "SSH KEY"]
+            model: ["HTTP", "HTTP AUTH", "SSH KEY"]
             onDelegateClicked: function(i) {
                 timer.setTimeout(function() {
                     __loadForm();
@@ -135,19 +138,6 @@ Page {
 
             width: parent.width
             onLoaded: {
-                // case __gitModeSSH_KEY:
-                //     importGitCloneForm.item.importSshPrivKeyButton.clicked.connect(function() {
-                //         pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), {
-                //             "isPrivateKey": true
-                //         });
-                //     });
-                //     importGitCloneForm.item.importSshPubKeyButton.clicked.connect(function() {
-                //         pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), {
-                //             "isPrivateKey": false
-                //         });
-                //     });
-                //     break;
-
                 importGitCloneForm.item.repoUrlChanged.connect(function(url) {
                     importGitClonePage.__repoUrl = url;
                 });
@@ -156,6 +146,25 @@ Page {
                 case __gitModeHTTP:
                     break;
                 case __gitModeHTTP_AUTH:
+                    break;
+                case __gitModeSSH_KEY:
+                    importGitCloneForm.item.importSshPrivKeyButton.clicked.connect(function() {
+                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), { "isPrivateKey": true });
+                    });
+                    importGitCloneForm.item.importSshPubKeyButton.clicked.connect(function() {
+                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), { "isPrivateKey": false });
+                    });
+                    importGitCloneForm.item.importKnownHostsButton.clicked.connect(function() {
+                        pageStack.push(Qt.resolvedUrl("ImportSSHkey.qml"), { "isKnownHosts": true });
+                    });
+                    importGitCloneForm.item.deleteSshPrivKeyButton.clicked.connect(function() {
+                        Utils.rmFile(Git.privKey);
+                        importGitCloneForm.item.update();
+                    });
+                    importGitCloneForm.item.deleteSshPubKeyButton.clicked.connect(function() {
+                        Utils.rmFile(Git.pubKey);
+                        importGitCloneForm.item.update();
+                    });
                     break;
                 }
             }

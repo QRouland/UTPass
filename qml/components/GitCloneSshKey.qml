@@ -9,8 +9,10 @@ Column {
     property alias importSshPubKeyButton: repoImportPubKeyButton
     property alias deleteSshPrivKeyButton: repoDeletePrivKeyButton
     property alias deleteSshPubKeyButton: repoDeletePubKeyButton
+    property alias importKnownHostsButton: repoImportKnownHostsButton
     property bool __sshPrivKeyAvailable: false
     property bool __sshPubKeyAvailable: false
+    property bool __knownHostsAvailable: false
 
     signal repoUrlChanged(string url)
 
@@ -21,12 +23,13 @@ Column {
     function update() {
         __sshPrivKeyAvailable = Utils.fileExists(Git.privKey);
         __sshPubKeyAvailable = Utils.fileExists(Git.pubKey);
+        __knownHostsAvailable = Utils.fileExists(Git.knownHosts);
     }
 
     Component.onCompleted: {
         update();
     }
-    anchors.top: parent.fill
+    onVisibleChanged: if (visible) update()
     spacing: units.gu(1)
 
     Text {
@@ -45,7 +48,7 @@ Column {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         width: parent.width
-        placeholderText: "<username>@<hostname>"
+        placeholderText: "git@hostname:path/to/repository.git"
         onTextChanged: repoUrlChanged(repoUrlInput.text)
     }
 
@@ -93,7 +96,7 @@ Column {
         width: parent.width
         color: theme.palette.normal.negative
         text: i18n.tr('Delete SSH public key')
-        visible: __sshPrivKeyAvailable
+        visible: __sshPubKeyAvailable
     }
 
     Button {
@@ -102,7 +105,7 @@ Column {
         width: parent.width
         color: theme.palette.normal.positive
         text: i18n.tr('Import SSH public key')
-        visible: !__sshPrivKeyAvailable
+        visible: !__sshPubKeyAvailable
     }
 
     Text {
@@ -113,6 +116,12 @@ Column {
         width: parent.width
         text: i18n.tr('Passphrase')
         color: theme.palette.normal.backgroundText
+    }
+
+    Button {
+        id: repoImportKnownHostsButton
+        width: parent.width
+        text: __knownHostsAvailable ? i18n.tr('Replace trusted SSH hosts') : i18n.tr('Import trusted SSH hosts')
     }
 
     TextField {

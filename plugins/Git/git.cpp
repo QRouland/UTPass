@@ -3,6 +3,9 @@
 #include <QtCore/QDir>
 #include <QDebug>
 #include <QStandardPaths>
+#include <QSaveFile>
+#include <fcntl.h>
+#include <unistd.h>
 extern "C" {
 #include <git2.h>
 }
@@ -11,6 +14,45 @@ extern "C" {
 #include "utils.h"
 #include "jobs/clonejob.h"
 #include "jobs/gitjob.h"
+#include "jobs/pulljob.h"
+
+namespace {
+
+/**
+ * Copy an already opened private key file to destinationPath without ever
+ * making its contents readable by others: the file is created with mode 0600,
+ * O_EXCL refuses to overwrite an existing file and O_NOFOLLOW refuses to
+ * follow a symlink planted at the destination. A partially written file is
+ * removed on failure.
+ */
+bool copyPrivateKeySecurely(QFile &source, const QString &destinationPath)
+{
+    const QByteArray path = QFile::encodeName(destinationPath);
+    int fd = ::open(path.constData(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+    if (fd < 0)
+        return false;
+    QFile destination;
+    if (!destination.open(fd, QIODevice::WriteOnly, QFileDevice::AutoCloseHandle)) {
+        ::close(fd);
+        QFile::remove(destinationPath);
+        return false;
+    }
+    bool ok = true;
+    while (!source.atEnd()) {
+        QByteArray data = source.read(16384);
+        if (data.isEmpty() || destination.write(data) != data.size()) {
+            ok = false;
+            break;
+        }
+    }
+    ok = destination.flush() && ok && source.error() == QFileDevice::NoError;
+    destination.close();
+    if (!ok)
+        QFile::remove(destinationPath);
+    return ok;
+}
+
+} // namespace
 
 Git::Git():
     m_sem(std::unique_ptr<QSemaphore>(new QSemaphore(1))),
@@ -68,19 +110,72 @@ bool Git::cloneSshKey(QString url, QString path, QString passphrase)
 {
     qInfo() << "[Git] Call clone command SshKey " << url << " " << path;
 
-    SSHKey mode = { this->pubKeyPath(), this->privKeyPath(), passphrase };
+    SSHKey mode = { this->pubKeyPath(), this->privKeyPath(), passphrase, knownHostsPath() };
     return this->clone(url, path, mode);
 }
 
 void Git::cloneResult(const int err_code, const QString message)
 {
-
+    this->m_sem->release();
     if (err_code == code_err(GitCloneErrorCode::Successful)) {
         emit cloneSucceed();
     } else {
         emit cloneFailed(err_code, message);
     }
-    this->m_sem->release();
+}
+
+bool Git::pull(QString repoPath, cred_type mode)
+{
+    if (!m_sem->tryAcquire(1, 500)) {
+        qWarning() << "[Git] Can acquire git semaphore a command is already running ";
+        return false;
+    }
+    auto *job = new PullJob(repoPath, mode);
+    connect(job, &PullJob::resultReady, this, &Git::pullResult);
+    connect(job, &PullJob::finished, job, &QObject::deleteLater);
+    job->start();
+    return true;
+}
+
+bool Git::pullHttp(QString repoPath)
+{
+    qInfo() << "[Git] Call pull command Http " << repoPath;
+    return pull(repoPath, HTTP{});
+}
+
+bool Git::pullHttpPass(QString repoPath, QString pass)
+{
+    qInfo() << "[Git] Call pull command HttpPass " << repoPath;
+    return pull(repoPath, HTTPUserPass{pass});
+}
+
+bool Git::pullSshKey(QString repoPath, QString passphrase)
+{
+    qInfo() << "[Git] Call pull command SshKey " << repoPath;
+    return pull(repoPath, SSHKey{pubKeyPath(), privKeyPath(), passphrase, knownHostsPath()});
+}
+
+void Git::pullResult(int err_code, QString message)
+{
+    m_sem->release();
+    if (err_code == 0)
+        emit pullSucceed();
+    else
+        emit pullFailed(err_code, message);
+}
+
+bool Git::importKnownHosts(QUrl sourcePath)
+{
+    if (!sourcePath.isLocalFile()) return false;
+    QFile source(sourcePath.toLocalFile());
+    if (!source.open(QIODevice::ReadOnly)) return false;
+    QSaveFile destination(knownHostsPath());
+    if (!destination.open(QIODevice::WriteOnly)) return false;
+    while (!source.atEnd()) {
+        QByteArray data = source.read(16384);
+        if (data.isEmpty() || destination.write(data) != data.size()) return false;
+    }
+    return source.error() == QFileDevice::NoError && destination.commit();
 }
 
 bool Git::importSshKey(QUrl source_path, bool is_private)
@@ -101,5 +196,9 @@ bool Git::importSshKey(QUrl source_path, bool is_private)
             return false;
         }
     }
-    return source_file.copy(destination_path);
+    if (!is_private)
+        return source_file.copy(destination_path);
+    if (!source_file.open(QIODevice::ReadOnly))
+        return false;
+    return copyPrivateKeySecurely(source_file, destination_path);
 }
