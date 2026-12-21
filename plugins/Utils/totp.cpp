@@ -13,12 +13,21 @@ bool base32Decode(const QString &input, QByteArray &out)
     out.clear();
     quint32 buffer = 0;
     int bits = 0;
+    int symbols = 0;
+    int padding = 0;
     for (QChar c : input.toUpper()) {
-        if (c == ' ' || c == '-' || c == '=')
+        if (c == ' ' || c == '-')
             continue;
+        if (c == '=') {
+            ++padding;
+            continue;
+        }
+        if (padding)
+            return false;
         int value = alphabet.indexOf(c);
         if (value < 0)
             return false;
+        ++symbols;
         buffer = (buffer << 5) | quint32(value);
         bits += 5;
         if (bits >= 8) {
@@ -26,6 +35,13 @@ bool base32Decode(const QString &input, QByteArray &out)
             out.append(char((buffer >> bits) & 0xff));
         }
     }
+    const int remainder = symbols % 8;
+    if (remainder != 0 && remainder != 2 && remainder != 4 && remainder != 5 && remainder != 7)
+        return false;
+    if (padding && (remainder == 0 || padding != 8 - remainder))
+        return false;
+    if (bits && (buffer & ((1u << bits) - 1)))
+        return false;
     return !out.isEmpty();
 }
 
