@@ -1,5 +1,8 @@
 import "../styles"
+import "../dialogs"
+import "passfields.js" as PassFields
 import Lomiri.Components 1.3
+import Lomiri.Components.Popups 1.3
 import QtQuick 2.4
 import Utils 1.0
 
@@ -19,6 +22,13 @@ Item {
 
     width: parent.width
     height: units.gu(6)
+
+    Component {
+        id: otpErrorDialog
+        ErrorDialog {
+            textError: i18n.tr("Could not generate the one-time password.")
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -47,10 +57,15 @@ Item {
                 parent.color = LomiriColors.warmGrey;
             }
             onClicked: {
+                var isTotp = Utils.isTotp(copyText.text);
+                var otp = isTotp ? Utils.totp(copyText.text) : "";
+                var value = PassFields.clipboardValue(isTotp, otp, copyText.copyValue);
+                if (value === null) {
+                    PopupUtils.open(otpErrorDialog, copyText);
+                    return;
+                }
                 var mimeData = Clipboard.newData();
-                // For an otpauth://totp line, copy the current one-time password.
-                var otp = Utils.totp(copyText.text);
-                mimeData.text = otp ? otp : copyText.copyValue;
+                mimeData.text = value;
                 Clipboard.push(mimeData);
             }
             onReleased: {

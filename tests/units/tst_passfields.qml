@@ -23,5 +23,11 @@ TestCase {
         compare(PassFields.copyValue(": leading colon", 1), ": leading colon");
     }
 
+    function test_totp_copy_never_falls_back_to_secret() {
+        compare(PassFields.clipboardValue(true, "", "otpauth://totp/test?secret=ABC"), null);
+        compare(PassFields.clipboardValue(true, "123456", "secret"), "123456");
+        compare(PassFields.clipboardValue(false, "", "alice"), "alice");
+    }
+
     name: "passfields"
 }
