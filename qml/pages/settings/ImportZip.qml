@@ -1,4 +1,5 @@
 import "../../dialogs"
+import "../../settings"
 import "../headers"
 import Lomiri.Components 1.3
 import Lomiri.Components.Popups 1.3
@@ -36,6 +37,8 @@ Page {
                     Utils.unzipSucceed.connect(function() {
                         Utils.rmFile(importZipPage.activeTransfer.items[0].url);
                         importZipPage.activeTransfer = null;
+                        GitSettings.type = 0;
+                        GitSettings.repoUrl = "";
                         PopupUtils.open(dialogImportZipPageSuccess);
                     });
                     Utils.unzipFailed.connect(function() {

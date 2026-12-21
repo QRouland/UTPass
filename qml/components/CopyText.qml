@@ -8,6 +8,7 @@ Item {
 
     property string text
     property string displayText: text
+    property string copyValue: text
     property bool commonBorder: true
     property int lBorderwidth: 0
     property int rBorderwidth: 0
@@ -49,7 +50,7 @@ Item {
                 var mimeData = Clipboard.newData();
                 // For an otpauth://totp line, copy the current one-time password.
                 var otp = Utils.totp(copyText.text);
-                mimeData.text = otp ? otp : copyText.text;
+                mimeData.text = otp ? otp : copyText.copyValue;
                 Clipboard.push(mimeData);
             }
             onReleased: {

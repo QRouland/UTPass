@@ -1,0 +1,27 @@
+import "../../qml/components/passfields.js" as PassFields
+import QtQuick 2.9
+import QtTest 1.2
+
+TestCase {
+    function test_first_line_is_copied_verbatim() {
+        compare(PassFields.copyValue("login: s3cr3t", 0), "login: s3cr3t");
+        compare(PassFields.copyValue("  p@ss:word  ", 0), "  p@ss:word  ");
+    }
+
+    function test_field_prefix_is_removed() {
+        compare(PassFields.copyValue("login: alice", 1), "alice");
+        compare(PassFields.copyValue("url: https://example.com/login", 2), "https://example.com/login");
+        compare(PassFields.copyValue("Email:alice@example.com", 1), "alice@example.com");
+        compare(PassFields.copyValue("user name :  alice", 1), "alice");
+        compare(PassFields.copyValue("pin:", 1), "");
+    }
+
+    function test_lines_without_field_prefix_are_kept() {
+        compare(PassFields.copyValue("https://example.com", 1), "https://example.com");
+        compare(PassFields.copyValue("otpauth://totp/x?secret=ABC", 1), "otpauth://totp/x?secret=ABC");
+        compare(PassFields.copyValue("just a note", 1), "just a note");
+        compare(PassFields.copyValue(": leading colon", 1), ": leading colon");
+    }
+
+    name: "passfields"
+}

@@ -29,7 +29,7 @@ Column {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         width: parent.width
-        placeholderText: "http(s)://<hostname>"
+        placeholderText: "http(s)://<hostname>/path/to/repository.git"
         onTextChanged: repoUrlChanged(repoUrlInput.text)
     }
 

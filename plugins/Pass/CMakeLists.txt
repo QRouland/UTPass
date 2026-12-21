@@ -36,6 +36,16 @@ qt5_use_modules(${PLUGIN} Qml Quick DBus)
 set(RNP_INSTALL_DIR "${CMAKE_SOURCE_DIR}/build/${ARCH_TRIPLET}/rnp/install")
 set(BOTAN_INSTALL_DIR "${CMAKE_SOURCE_DIR}/build/${ARCH_TRIPLET}/botan/install")
 
+foreach(dependency_file
+        "${RNP_INSTALL_DIR}/include/rnp/rnp.h"
+        "${RNP_INSTALL_DIR}/lib/librnp.a"
+        "${RNP_INSTALL_DIR}/lib/libsexpp.a"
+        "${BOTAN_INSTALL_DIR}/lib/libbotan-2.a")
+    if(NOT EXISTS "${dependency_file}")
+        message(FATAL_ERROR "Missing ${dependency_file}. Initialize the Git submodules and build Botan and RNP for the target architecture with Clickable; see README.md, Build & Tests.")
+    endif()
+endforeach()
+
 find_package(JSON-C 0.11)
 
 INCLUDE_DIRECTORIES(${RNP_INSTALL_DIR}/include)
