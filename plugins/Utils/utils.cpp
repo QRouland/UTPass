@@ -72,12 +72,22 @@ bool Utils::fileExists(QUrl path)
     return ret;
 }
 
-QString Utils::totp(QString line)
+QVariantMap Utils::totp(QString line)
 {
     const QString uri = Totp::uriFromLine(line);
-    if (uri.isEmpty())
-        return QString();
-    return Totp::code(uri, QDateTime::currentSecsSinceEpoch());
+    Totp::Error error;
+    const QString code = Totp::code(uri, QDateTime::currentSecsSinceEpoch(), &error);
+    QString message;
+    switch (error) {
+    case Totp::Error::None: break;
+    case Totp::Error::InvalidUri: message = tr("Invalid one-time password URI."); break;
+    case Totp::Error::InvalidSecret: message = tr("The one-time password secret is missing or invalid."); break;
+    case Totp::Error::InvalidAlgorithm: message = tr("Unsupported one-time password algorithm."); break;
+    case Totp::Error::InvalidDigits: message = tr("The one-time password must have 6 to 8 digits."); break;
+    case Totp::Error::InvalidPeriod: message = tr("The one-time password period must be positive."); break;
+    case Totp::Error::InvalidTime: message = tr("The system time is invalid."); break;
+    }
+    return {{"code", code}, {"error", message}};
 }
 
 bool Utils::isTotp(QString line)

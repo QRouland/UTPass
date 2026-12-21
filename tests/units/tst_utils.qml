@@ -4,6 +4,15 @@ import TestsUtils 1.0
 import Utils 1.0
 
 TestCase {
+    function test_totp_result() {
+        var good = Utils.totp("otpauth://totp/Test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+        verify(/^\d{6}$/.test(good.code));
+        compare(good.error, "");
+        var bad = Utils.totp("otpauth://totp/Test?secret=invalid!");
+        compare(bad.code, "");
+        verify(bad.error.length > 0);
+        verify(bad.error.indexOf("invalid!") === -1);
+    }
     function test_removeFile() {
         var tempPath = TestUtils.getTempPath();
         var tempUrl = "file://" + tempPath;

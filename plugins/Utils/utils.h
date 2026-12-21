@@ -6,6 +6,7 @@
 #include <QQuickWindow>
 #include <memory>
 #include <QSemaphore>
+#include <QVariantMap>
 
 /**
  * @class Utils
@@ -93,10 +94,10 @@ public:
      *
      * @param line A line holding an `otpauth://totp/...` URI, optionally after
      *        a field prefix such as `otp:`.
-     * @return The current TOTP code, or an empty string if the line holds no
-     *         valid TOTP URI.
+     * @return A map containing `code` and `error`; one is empty on success
+     *         and the other is empty on failure.
      */
-    Q_INVOKABLE QString totp(QString line);
+    Q_INVOKABLE QVariantMap totp(QString line);
 
     /**
      * @brief Tells whether a password file line holds an otpauth://totp URI.

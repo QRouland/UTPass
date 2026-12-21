@@ -14,6 +14,8 @@
  */
 namespace Totp {
 
+enum class Error { None, InvalidUri, InvalidSecret, InvalidAlgorithm, InvalidDigits, InvalidPeriod, InvalidTime };
+
 /**
  * @brief Extracts the otpauth://totp URI from a password file line.
  * @return The URI, or an empty string if the line holds no TOTP URI.
@@ -31,9 +33,10 @@ QString name(const QString &uri);
 
 /**
  * @brief Computes the one-time password for the given URI at a Unix time.
- * @return The zero-padded code, or an empty string if the URI is invalid.
+ * @param error Optional output describing a failure, reset to None on success.
+ * @return The zero-padded code, or an empty string on failure.
  */
-QString code(const QString &uri, qint64 unixTime);
+QString code(const QString &uri, qint64 unixTime, Error *error = nullptr);
 
 }
 

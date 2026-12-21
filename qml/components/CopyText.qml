@@ -12,6 +12,7 @@ Item {
     property string text
     property string displayText: text
     property string copyValue: text
+    property string otpError
     property bool commonBorder: true
     property int lBorderwidth: 0
     property int rBorderwidth: 0
@@ -27,6 +28,7 @@ Item {
         id: otpErrorDialog
         ErrorDialog {
             textError: i18n.tr("Could not generate the one-time password.")
+            textErrorDescription: copyText.otpError
         }
     }
 
@@ -58,9 +60,10 @@ Item {
             }
             onClicked: {
                 var isTotp = Utils.isTotp(copyText.text);
-                var otp = isTotp ? Utils.totp(copyText.text) : "";
-                var value = PassFields.clipboardValue(isTotp, otp, copyText.copyValue);
+                var result = isTotp ? Utils.totp(copyText.text) : null;
+                var value = PassFields.clipboardValue(isTotp, isTotp ? result.code : "", copyText.copyValue);
                 if (value === null) {
+                    copyText.otpError = result.error;
                     PopupUtils.open(otpErrorDialog, copyText);
                     return;
                 }
