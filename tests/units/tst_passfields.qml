@@ -29,5 +29,29 @@ TestCase {
         compare(PassFields.clipboardValue(false, "", "alice"), "alice");
     }
 
+    function test_show_line() {
+        verify(PassFields.showLine(0, false, true, true));
+        verify(!PassFields.showLine(0, false, false, true));
+        verify(PassFields.showLine(2, false, false, true));
+        verify(PassFields.showLine(2, true, true, true));
+        verify(!PassFields.showLine(2, true, true, false));
+        verify(!PassFields.showLine(0, true, true, false));
+        verify(!PassFields.showLine(0, true, false, true));
+    }
+
+    function test_placeholder_text_uses_password_label() {
+        compare(PassFields.placeholderText(false, "Password:", "OTP:"), "Password: ••••••••");
+    }
+
+    function test_placeholder_text_uses_otp_label_for_totp() {
+        compare(PassFields.placeholderText(true, "Password:", "OTP:"), "OTP: ••••••••");
+    }
+
+    function test_placeholder_text_hides_value() {
+        var text = PassFields.placeholderText(false, "Password:", "OTP:");
+        verify(text.indexOf("s3cr3t") === -1);
+        verify(text.indexOf("otpauth") === -1);
+    }
+
     name: "passfields"
 }

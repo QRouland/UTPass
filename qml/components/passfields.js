@@ -17,3 +17,21 @@ function copyValue(line, index) {
 function clipboardValue(isTotp, otp, value) {
     return isTotp ? (otp || null) : value;
 }
+
+// Tells whether line number `index` (0-based) is shown on the password page.
+// The password is always the first line; otpauth lines are TOTP secrets.
+function showLine(index, isTotp, showPassword, showOtpauth) {
+    if (isTotp && !showOtpauth)
+        return false;
+    if (index === 0)
+        return showPassword;
+    return true;
+}
+
+var mask = "••••••••";
+
+// Text shown instead of a hidden line: its label followed by a mask, so the
+// value stays hidden while the line keeps its copy button.
+function placeholderText(isTotp, passwordLabel, otpLabel) {
+    return (isTotp ? otpLabel : passwordLabel) + " " + mask;
+}
