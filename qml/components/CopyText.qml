@@ -12,6 +12,8 @@ Item {
     property string text
     property string displayText: text
     property string copyValue: text
+    property string placeholderText
+    property bool revealed: false
     property string otpError
     property bool commonBorder: true
     property int lBorderwidth: 0
@@ -37,7 +39,7 @@ Item {
         color: theme.palette.normal.background
 
         Text {
-            text: copyText.displayText
+            text: copyText.placeholderText !== "" && !copyText.revealed ? copyText.placeholderText : copyText.displayText
             anchors.left: parent.left
             anchors.leftMargin: units.gu(2)
             anchors.verticalCenter: parent.verticalCenter
@@ -45,6 +47,8 @@ Item {
         }
 
         Icon {
+            id: copyIcon
+
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             anchors.rightMargin: units.gu(2)
@@ -74,6 +78,25 @@ Item {
             onReleased: {
                 parent.color = theme.palette.normal.background;
             }
+        }
+
+        Icon {
+            id: eyeIcon
+
+            anchors.right: copyIcon.left
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: units.gu(2)
+            height: units.gu(4)
+            visible: copyText.placeholderText !== ""
+            name: copyText.revealed ? "view-off" : "view-on"
+            color: LomiriColors.orange
+        }
+
+        MouseArea {
+            anchors.fill: eyeIcon
+            anchors.margins: -units.gu(1)
+            visible: eyeIcon.visible
+            onClicked: copyText.revealed = !copyText.revealed
         }
 
         CustomBorder {

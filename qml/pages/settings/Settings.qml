@@ -72,67 +72,6 @@ Page {
             text: i18n.tr('Warning: importing delete any exiting Password Store')
         }
 
-        Text {
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            width: parent.width
-            height: units.gu(4)
-            text: i18n.tr('Password display')
-            color: theme.palette.normal.backgroundText
-        }
-
-        Item {
-            width: parent.width
-            height: units.gu(6)
-
-            Rectangle {
-                anchors.fill: parent
-                color: theme.palette.normal.background
-
-                Text {
-                    text: i18n.tr('Show password (first line)')
-                    anchors.left: parent.left
-                    anchors.leftMargin: units.gu(2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: theme.palette.normal.backgroundText
-                }
-
-                Switch {
-                    anchors.right: parent.right
-                    anchors.rightMargin: units.gu(2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: DisplaySettings.showPassword
-                    onCheckedChanged: DisplaySettings.showPassword = checked
-                }
-            }
-        }
-
-        Item {
-            width: parent.width
-            height: units.gu(6)
-
-            Rectangle {
-                anchors.fill: parent
-                color: theme.palette.normal.background
-
-                Text {
-                    text: i18n.tr('Show one-time password line (otpauth)')
-                    anchors.left: parent.left
-                    anchors.leftMargin: units.gu(2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: theme.palette.normal.backgroundText
-                }
-
-                Switch {
-                    anchors.right: parent.right
-                    anchors.rightMargin: units.gu(2)
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: DisplaySettings.showOtpauth
-                    onCheckedChanged: DisplaySettings.showOtpauth = checked
-                }
-            }
-        }
-
     }
 
     header: StackHeader {

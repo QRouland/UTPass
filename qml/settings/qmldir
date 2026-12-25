@@ -1,3 +1,2 @@
 module settings
 singleton GitSettings 1.0 GitSettings.qml
-singleton DisplaySettings 1.0 DisplaySettings.qml

@@ -1,5 +1,4 @@
 import "../components/passfields.js" as PassFields
-import "../settings"
 import Lomiri.Components 1.3
 import Lomiri.Components.Popups 1.3
 import QtQuick 2.4
@@ -22,9 +21,8 @@ Page {
                 var object = component.createObject(container);
                 object.text = text_split[i];
                 object.copyValue = PassFields.copyValue(text_split[i], i);
-                if (!PassFields.showLine(i, isTotp, DisplaySettings.showPassword, DisplaySettings.showOtpauth)) {
-                    // Hidden lines keep their copy button; only the displayed text is masked
-                    object.displayText = PassFields.placeholderText(isTotp, i18n.tr("Password:"), i18n.tr("OTP:"));
+                if (i === 0 || isTotp) {
+                    object.placeholderText = PassFields.placeholderText(isTotp, i18n.tr("Password:"), i18n.tr("OTP:"));
                 }
             }
         }

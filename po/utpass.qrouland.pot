@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: utpass.qrouland\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:13+0000\n"
+"POT-Creation-Date: 2026-12-25 13:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../qml/components/CopyText.qml:30
+#: ../qml/components/CopyText.qml:32
 msgid "Could not generate the one-time password."
 msgstr ""
 
@@ -150,11 +150,11 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#: ../qml/pages/Password.qml:27
+#: ../qml/pages/Password.qml:25
 msgid "Password:"
 msgstr ""
 
-#: ../qml/pages/Password.qml:27
+#: ../qml/pages/Password.qml:25
 msgid "OTP:"
 msgstr ""
 
@@ -200,8 +200,7 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: ../qml/pages/headers/MainHeader.qml:31
-#: ../qml/pages/settings/Settings.qml:141
+#: ../qml/pages/headers/MainHeader.qml:31 ../qml/pages/settings/Settings.qml:80
 msgid "Settings"
 msgstr ""
 
@@ -389,18 +388,6 @@ msgstr ""
 
 #: ../qml/pages/settings/Settings.qml:72
 msgid "Warning: importing delete any exiting Password Store"
-msgstr ""
-
-#: ../qml/pages/settings/Settings.qml:80
-msgid "Password display"
-msgstr ""
-
-#: ../qml/pages/settings/Settings.qml:93
-msgid "Show password (first line)"
-msgstr ""
-
-#: ../qml/pages/settings/Settings.qml:119
-msgid "Show one-time password line (otpauth)"
 msgstr ""
 
 #: ../qml/pages/settings/SyncGit.qml:57
