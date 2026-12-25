@@ -23,5 +23,25 @@ TestCase {
         compare(PassFields.copyValue(": leading colon", 1), ": leading colon");
     }
 
+    function test_totp_copy_never_falls_back_to_secret() {
+        compare(PassFields.clipboardValue(true, "", "otpauth://totp/test?secret=ABC"), null);
+        compare(PassFields.clipboardValue(true, "123456", "secret"), "123456");
+        compare(PassFields.clipboardValue(false, "", "alice"), "alice");
+    }
+
+    function test_placeholder_text_uses_password_label() {
+        compare(PassFields.placeholderText(false, "Password:", "OTP:"), "Password: ••••••••");
+    }
+
+    function test_placeholder_text_uses_otp_label_for_totp() {
+        compare(PassFields.placeholderText(true, "Password:", "OTP:"), "OTP: ••••••••");
+    }
+
+    function test_placeholder_text_hides_value() {
+        var text = PassFields.placeholderText(false, "Password:", "OTP:");
+        verify(text.indexOf("s3cr3t") === -1);
+        verify(text.indexOf("otpauth") === -1);
+    }
+
     name: "passfields"
 }

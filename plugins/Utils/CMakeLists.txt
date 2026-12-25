@@ -5,6 +5,7 @@ set(
         SRC
         plugin.cpp
         utils.cpp
+        totp.cpp
         jobs/unzipjob.cpp
 )
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: utpass.qrouland\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:08+0000\n"
+"POT-Creation-Date: 2026-12-25 13:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,58 +17,62 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: ../qml/components/CopyText.qml:32
+msgid "Could not generate the one-time password."
+msgstr ""
+
 #: ../qml/components/GitCloneHttp.qml:22
 #: ../qml/components/GitCloneHttpAuth.qml:22
-#: ../qml/components/GitCloneSshKey.qml:41
+#: ../qml/components/GitCloneSshKey.qml:45
 msgid "Repo Url"
 msgstr ""
 
 #: ../qml/components/GitCloneHttp.qml:47
 #: ../qml/components/GitCloneHttpAuth.qml:67
-#: ../qml/components/GitCloneSshKey.qml:148
+#: ../qml/components/GitCloneSshKey.qml:153
 msgid "Clone"
 msgstr ""
 
 #: ../qml/components/GitCloneHttpAuth.qml:42
 #: ../qml/components/GitCloneHttpAuth.qml:53
-#: ../qml/pages/settings/SyncGit.qml:55
+#: ../qml/pages/settings/SyncGit.qml:57
 msgid "Password"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:61
+#: ../qml/components/GitCloneSshKey.qml:65
 msgid "SSH private key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:70
+#: ../qml/components/GitCloneSshKey.qml:74
 msgid "Import SSH private key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:79
+#: ../qml/components/GitCloneSshKey.qml:83
 msgid "Delete SSH private key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:89
+#: ../qml/components/GitCloneSshKey.qml:93
 msgid "SSH public key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:98
+#: ../qml/components/GitCloneSshKey.qml:102
 msgid "Delete SSH public key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:107
+#: ../qml/components/GitCloneSshKey.qml:111
 msgid "Import SSH public key"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:117
-#: ../qml/components/GitCloneSshKey.qml:134
+#: ../qml/components/GitCloneSshKey.qml:121
+#: ../qml/components/GitCloneSshKey.qml:139
 msgid "Passphrase"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:124
+#: ../qml/components/GitCloneSshKey.qml:129
 msgid "Replace trusted SSH hosts"
 msgstr ""
 
-#: ../qml/components/GitCloneSshKey.qml:124
+#: ../qml/components/GitCloneSshKey.qml:129
 msgid "Import trusted SSH hosts"
 msgstr ""
 
@@ -146,6 +150,14 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
+#: ../qml/pages/Password.qml:25
+msgid "Password:"
+msgstr ""
+
+#: ../qml/pages/Password.qml:25
+msgid "OTP:"
+msgstr ""
+
 #: ../qml/pages/PasswordList.qml:60
 msgid "Bad passphrase"
 msgstr ""
@@ -203,7 +215,7 @@ msgid "You're are about to delete<br>the current Password Store.<br>Continue ?"
 msgstr ""
 
 #: ../qml/pages/settings/DeleteRepo.qml:57
-#: ../qml/pages/settings/ImportGitClone.qml:180
+#: ../qml/pages/settings/ImportGitClone.qml:186
 #: ../qml/pages/settings/ImportZip.qml:69
 #: ../qml/pages/settings/InfoKeys.qml:174
 msgid "Yes"
@@ -238,22 +250,22 @@ msgid ""
 "Credentials type does not match the URL for the current clone operation."
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:179
+#: ../qml/pages/settings/ImportGitClone.qml:185
 msgid ""
 "Importing a git repo will delete<br>any existing password store!"
 "<br>Continue ?"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:193
+#: ../qml/pages/settings/ImportGitClone.qml:199
 msgid "An error occured during git clone !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:203
+#: ../qml/pages/settings/ImportGitClone.qml:209
 #: ../qml/pages/settings/ImportZip.qml:91
 msgid "Password store sucessfully imported !"
 msgstr ""
 
-#: ../qml/pages/settings/ImportGitClone.qml:215
+#: ../qml/pages/settings/ImportGitClone.qml:221
 msgid "Git Clone Import"
 msgstr ""
 
@@ -378,26 +390,26 @@ msgstr ""
 msgid "Warning: importing delete any exiting Password Store"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:55
+#: ../qml/pages/settings/SyncGit.qml:57
 msgid "SSH key passphrase (if any)"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:60
+#: ../qml/pages/settings/SyncGit.qml:63
 msgid "Synchronize"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:65
+#: ../qml/pages/settings/SyncGit.qml:68
 msgid "Another Git operation is running."
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:76
+#: ../qml/pages/settings/SyncGit.qml:81
 msgid "Password store synchronized"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:86
+#: ../qml/pages/settings/SyncGit.qml:94
 msgid "Synchronization failed"
 msgstr ""
 
-#: ../qml/pages/settings/SyncGit.qml:92
+#: ../qml/pages/settings/SyncGit.qml:103
 msgid "Synchronize Password Store"
 msgstr ""

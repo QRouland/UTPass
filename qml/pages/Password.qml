@@ -2,6 +2,7 @@ import "../components/passfields.js" as PassFields
 import Lomiri.Components 1.3
 import Lomiri.Components.Popups 1.3
 import QtQuick 2.4
+import Utils 1.0
 import "headers"
 
 Page {
@@ -16,9 +17,13 @@ Page {
         var component = Qt.createComponent("../components/CopyText.qml");
         for (var i = 0; i < text_split.length; i++) {
             if (text_split[i]) {
+                var isTotp = Utils.isTotp(text_split[i]);
                 var object = component.createObject(container);
                 object.text = text_split[i];
                 object.copyValue = PassFields.copyValue(text_split[i], i);
+                if (i === 0 || isTotp) {
+                    object.placeholderText = PassFields.placeholderText(isTotp, i18n.tr("Password:"), i18n.tr("OTP:"));
+                }
             }
         }
     }

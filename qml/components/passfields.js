@@ -13,3 +13,15 @@ function copyValue(line, index) {
     var match = fieldPattern.exec(line);
     return match ? match[2] : line;
 }
+
+function clipboardValue(isTotp, otp, value) {
+    return isTotp ? (otp || null) : value;
+}
+
+var mask = "••••••••";
+
+// Text shown instead of a hidden line: its label followed by a mask, so the
+// value stays hidden while the line keeps its copy button.
+function placeholderText(isTotp, passwordLabel, otpLabel) {
+    return (isTotp ? otpLabel : passwordLabel) + " " + mask;
+}
